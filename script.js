@@ -1,109 +1,142 @@
-const actionBtn = document.getElementById("action-btn");
+const startBtn = document.getElementById("start-btn");
+const labelContainer = document.getElementById("label-container");
+const resultSection = document.getElementById("result-section");
 const statusMessage = document.getElementById("status-message");
-const fruitWord = document.getElementById("fruit-word");
 const webcam = document.getElementById("webcam");
+const outputCanvas = document.getElementById("output-canvas");
 
-const MODEL_URL = "./model/";
+const KLEUR_MODEL_URL = "./kleur_model/";
+const IJS_MODEL_URL = "./ijs_model/";
 const CONFIDENCE_THRESHOLD = 0.75;
-const REQUIRED_FRAMES = 5;
 
-let model = null;
-let isScanning = false;
-let currentCandidate = "";
-let streakCount = 0;
+const KLEUR_ADVICE = {
+  plus_30_aperol: "Add 30% more Aperol",
+  plus_10_aperol: "Add 10% more Aperol",
+  perfect: "Color is perfect",
+  plus_20_cava: "Add 20% more cava",
+  plus_40_cava: "Add 40% more cava"
+};
 
-function showStatus(text) {
-  fruitWord.textContent = "";
-  fruitWord.classList.add("hidden");
-  statusMessage.textContent = text;
+const IJS_ADVICE = {
+  te_veel_ijs: "Too much ice",
+  perfect: "Ice is perfect",
+  te_weinig_ijs: "Add more ice"
+};
+
+let kleurModel = null;
+let ijsModel = null;
+let activeStream = null;
+
+function showCameraBlocked() {
+  statusMessage.textContent = "the camera is blocked";
   statusMessage.classList.remove("hidden");
+  webcam.classList.add("hidden");
+  startBtn.classList.add("hidden");
 }
 
-function showFruit(word) {
-  statusMessage.textContent = "";
-  statusMessage.classList.add("hidden");
-  fruitWord.textContent = word;
-  fruitWord.classList.remove("hidden");
+function getBestPrediction(predictions) {
+  return predictions.reduce((best, current) =>
+    current.probability > best.probability ? current : best
+  );
 }
 
-function startScanning() {
-  currentCandidate = "";
-  streakCount = 0;
-  isScanning = true;
-
-  actionBtn.disabled = true;
-  showStatus("Enséñame una fruta");
-  window.requestAnimationFrame(predictLoop);
+async function initModels() {
+  const kleurPromise = tmImage.load(
+    KLEUR_MODEL_URL + "model.json",
+    KLEUR_MODEL_URL + "metadata.json"
+  );
+  const ijsPromise = tmImage.load(
+    IJS_MODEL_URL + "model.json",
+    IJS_MODEL_URL + "metadata.json"
+  );
+  [kleurModel, ijsModel] = await Promise.all([kleurPromise, ijsPromise]);
 }
 
-async function initApp() {
-  actionBtn.disabled = true;
-
+async function initCamera() {
   try {
-    const modelURL = MODEL_URL + "model.json";
-    const metadataURL = MODEL_URL + "metadata.json";
-    model = await tmImage.load(modelURL, metadataURL);
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" },
+    activeStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
       audio: false
     });
-
-    webcam.srcObject = stream;
+    webcam.srcObject = activeStream;
     await webcam.play();
-
-    startScanning();
   } catch (error) {
-    showStatus("La cámara no funciona. Pide ayuda a un adulto.");
+    showCameraBlocked();
   }
 }
 
-async function predictLoop() {
-  if (!isScanning || !model) {
-    return;
-  }
-
-  const predictions = await model.predict(webcam);
-
-  let topPrediction = predictions[0];
-  for (let i = 1; i < predictions.length; i++) {
-    if (predictions[i].probability > topPrediction.probability) {
-      topPrediction = predictions[i];
+async function setTorch(track, enabled) {
+  if (!track || typeof track.getCapabilities !== "function") return;
+  const capabilities = track.getCapabilities();
+  if (capabilities && capabilities.torch) {
+    try {
+      await track.applyConstraints({ advanced: [{ torch: enabled }] });
+    } catch (error) {
+      // Torch is not supported or allowed on this device/browser
     }
   }
-
-  const isValidFruit =
-    topPrediction &&
-    topPrediction.className !== "Background" &&
-    topPrediction.probability >= CONFIDENCE_THRESHOLD;
-
-  if (isValidFruit) {
-    if (topPrediction.className === currentCandidate) {
-      streakCount += 1;
-    } else {
-      currentCandidate = topPrediction.className;
-      streakCount = 1;
-    }
-
-    if (streakCount >= REQUIRED_FRAMES) {
-      isScanning = false;
-      showFruit(currentCandidate);
-      actionBtn.textContent = "Otra fruta";
-      actionBtn.disabled = false;
-      return;
-    }
-  } else {
-    currentCandidate = "";
-    streakCount = 0;
-  }
-
-  window.requestAnimationFrame(predictLoop);
 }
 
-actionBtn.addEventListener("click", () => {
-  if (!model) {
-    initApp();
-  } else if (!isScanning) {
-    startScanning();
+async function captureAndAnalyze() {
+  if (!activeStream) {
+    await initCamera();
+    if (!activeStream) return;
   }
+
+  startBtn.disabled = true;
+  startBtn.classList.add("taking-photo");
+
+  try {
+    if (!kleurModel || !ijsModel) {
+      await initModels();
+    }
+
+    const track = activeStream.getVideoTracks()[0];
+    await setTorch(track, true);
+    // Give the flash and camera exposure a moment to settle
+    await new Promise(resolve => setTimeout(resolve, 600));
+
+    outputCanvas.width = webcam.videoWidth;
+    outputCanvas.height = webcam.videoHeight;
+    const ctx = outputCanvas.getContext("2d");
+    ctx.drawImage(webcam, 0, 0, outputCanvas.width, outputCanvas.height);
+
+    await setTorch(track, false);
+
+    startBtn.classList.add("hidden");
+
+    const [kleurPreds, ijsPreds] = await Promise.all([
+      kleurModel.predict(outputCanvas),
+      ijsModel.predict(outputCanvas)
+    ]);
+
+    const bestKleur = getBestPrediction(kleurPreds);
+    const bestIjs = getBestPrediction(ijsPreds);
+
+    if (
+      bestKleur.probability >= CONFIDENCE_THRESHOLD &&
+      bestIjs.probability >= CONFIDENCE_THRESHOLD
+    ) {
+      const kleurText = KLEUR_ADVICE[bestKleur.className] || bestKleur.className;
+      const ijsText = IJS_ADVICE[bestIjs.className] || bestIjs.className;
+
+      if (bestKleur.className === "perfect" && bestIjs.className === "perfect") {
+        labelContainer.innerHTML = `<p>Your Aperol Spritz is perfect!</p>`;
+      } else {
+        labelContainer.innerHTML = `<p>${kleurText}</p><p>${ijsText}</p>`;
+      }
+      resultSection.classList.remove("hidden");
+    }
+  } catch (error) {
+    startBtn.classList.add("hidden");
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initCamera();
+  initModels().catch(() => {});
+});
+
+startBtn.addEventListener("click", () => {
+  captureAndAnalyze();
 });
