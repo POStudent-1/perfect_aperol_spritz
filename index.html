@@ -1,23 +1,25 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Frutas en inglés</title>
+  <title>Aperol Spritz Assistant</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <div class="camera-box">
+  <main>
+    <p id="status-message" class="hidden" aria-live="polite"></p>
+
+    <section id="input-section">
       <video id="webcam" autoplay playsinline muted></video>
-    </div>
+      <canvas id="output-canvas" class="hidden"></canvas>
+    </section>
 
-    <div class="display-area" aria-live="polite">
-      <p id="status-message" class="status-message"></p>
-      <p id="fruit-word" class="fruit-word" lang="en"></p>
-    </div>
+    <section id="result-section" class="hidden" aria-live="polite">
+      <div id="label-container"></div>
+    </section>
 
-    <button id="action-btn" type="button">Empezar</button>
+    <button id="start-btn" type="button">ready</button>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
