@@ -5,8 +5,7 @@ const statusMessage = document.getElementById("status-message");
 const webcam = document.getElementById("webcam");
 const outputCanvas = document.getElementById("output-canvas");
 
-const KLEUR_MODEL_URL = "./kleur_model/";
-const IJS_MODEL_URL = "./ijs_model/";
+const MODEL_URL = "./model/";
 const CONFIDENCE_THRESHOLD = 0.75;
 
 const KLEUR_ADVICE = {
@@ -42,12 +41,12 @@ function getBestPrediction(predictions) {
 
 async function initModels() {
   const kleurPromise = tmImage.load(
-    KLEUR_MODEL_URL + "model.json",
-    KLEUR_MODEL_URL + "metadata.json"
+    MODEL_URL + "modelkleur.json",
+    MODEL_URL + "metadatakleur.json"
   );
   const ijsPromise = tmImage.load(
-    IJS_MODEL_URL + "model.json",
-    IJS_MODEL_URL + "metadata.json"
+    MODEL_URL + "modelijs.json",
+    MODEL_URL + "metadataijs.json"
   );
   [kleurModel, ijsModel] = await Promise.all([kleurPromise, ijsPromise]);
 }
