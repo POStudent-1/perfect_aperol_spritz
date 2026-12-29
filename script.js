@@ -25,12 +25,19 @@ const IJS_ADVICE = {
 let kleurModel = null;
 let ijsModel = null;
 let activeStream = null;
+let modelsReady = false;
 
 function showCameraBlocked() {
   statusMessage.textContent = "the camera is blocked";
   statusMessage.classList.remove("hidden");
   webcam.classList.add("hidden");
+  outputCanvas.classList.add("hidden");
   startBtn.classList.add("hidden");
+}
+
+function showResultText(lines) {
+  labelContainer.innerHTML = lines.map(line => `<p>${line}</p>`).join("");
+  resultSection.classList.remove("hidden");
 }
 
 function getBestPrediction(predictions) {
@@ -49,6 +56,7 @@ async function initModels() {
     MODEL_URL + "metadataijs.json"
   );
   [kleurModel, ijsModel] = await Promise.all([kleurPromise, ijsPromise]);
+  modelsReady = true;
 }
 
 async function initCamera() {
@@ -71,9 +79,34 @@ async function setTorch(track, enabled) {
     try {
       await track.applyConstraints({ advanced: [{ torch: enabled }] });
     } catch (error) {
-      // Torch is not supported or allowed on this device/browser
+      // Torch niet ondersteund op dit apparaat
     }
   }
+}
+
+async function waitForVideoFrame() {
+  if (webcam.readyState >= 2 && webcam.videoWidth > 0 && webcam.videoHeight > 0) {
+    return;
+  }
+  await new Promise(resolve => {
+    const onLoaded = () => {
+      webcam.removeEventListener("loadeddata", onLoaded);
+      resolve();
+    };
+    webcam.addEventListener("loadeddata", onLoaded);
+    setTimeout(resolve, 1000);
+  });
+}
+
+function freezeCameraPreview() {
+  if (activeStream) {
+    activeStream.getTracks().forEach(track => track.stop());
+    activeStream = null;
+  }
+  webcam.pause();
+  webcam.srcObject = null;
+  webcam.classList.add("hidden");
+  outputCanvas.classList.remove("hidden");
 }
 
 async function captureAndAnalyze() {
@@ -86,23 +119,27 @@ async function captureAndAnalyze() {
   startBtn.classList.add("taking-photo");
 
   try {
-    if (!kleurModel || !ijsModel) {
-      await initModels();
-    }
+    await waitForVideoFrame();
 
     const track = activeStream.getVideoTracks()[0];
     await setTorch(track, true);
-    // Give the flash and camera exposure a moment to settle
     await new Promise(resolve => setTimeout(resolve, 600));
 
-    outputCanvas.width = webcam.videoWidth;
-    outputCanvas.height = webcam.videoHeight;
+    const width = webcam.videoWidth || 640;
+    const height = webcam.videoHeight || 480;
+    outputCanvas.width = width;
+    outputCanvas.height = height;
     const ctx = outputCanvas.getContext("2d");
-    ctx.drawImage(webcam, 0, 0, outputCanvas.width, outputCanvas.height);
+    ctx.drawImage(webcam, 0, 0, width, height);
 
     await setTorch(track, false);
+    freezeCameraPreview();
 
     startBtn.classList.add("hidden");
+
+    if (!modelsReady) {
+      await initModels();
+    }
 
     const [kleurPreds, ijsPreds] = await Promise.all([
       kleurModel.predict(outputCanvas),
@@ -120,20 +157,23 @@ async function captureAndAnalyze() {
       const ijsText = IJS_ADVICE[bestIjs.className] || bestIjs.className;
 
       if (bestKleur.className === "perfect" && bestIjs.className === "perfect") {
-        labelContainer.innerHTML = `<p>Your Aperol Spritz is perfect!</p>`;
+        showResultText(["Your Aperol Spritz is perfect!"]);
       } else {
-        labelContainer.innerHTML = `<p>${kleurText}</p><p>${ijsText}</p>`;
+        showResultText([kleurText, ijsText]);
       }
-      resultSection.classList.remove("hidden");
     }
   } catch (error) {
+    freezeCameraPreview();
     startBtn.classList.add("hidden");
+    showResultText(["Try again"]);
   }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   initCamera();
-  initModels().catch(() => {});
+  initModels().catch(() => {
+    modelsReady = false;
+  });
 });
 
 startBtn.addEventListener("click", () => {
