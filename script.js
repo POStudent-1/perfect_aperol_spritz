@@ -1,4 +1,5 @@
 const startBtn = document.getElementById("start-btn");
+const restartBtn = document.getElementById("restart-btn");
 const labelContainer = document.getElementById("label-container");
 const resultSection = document.getElementById("result-section");
 const statusMessage = document.getElementById("status-message");
@@ -33,6 +34,7 @@ function showCameraBlocked() {
   webcam.classList.add("hidden");
   outputCanvas.classList.add("hidden");
   startBtn.classList.add("hidden");
+  restartBtn.classList.add("hidden");
 }
 
 function showResultText(lines) {
@@ -47,16 +49,15 @@ function getBestPrediction(predictions) {
 }
 
 async function initModels() {
-  const kleurPromise = tmImage.load(
+  const kleurModel = await tmImage.load(
     MODEL_URL + "modelkleur.json",
     MODEL_URL + "metadatakleur.json"
   );
-  const ijsPromise = tmImage.load(
+  const ijsModel = await tmImage.load(
     MODEL_URL + "modelijs.json",
     MODEL_URL + "metadataijs.json"
   );
-  [kleurModel, ijsModel] = await Promise.all([kleurPromise, ijsPromise]);
-  modelsReady = true;
+  return [kleurModel, ijsModel];
 }
 
 async function initCamera() {
@@ -66,6 +67,7 @@ async function initCamera() {
       audio: false
     });
     webcam.srcObject = activeStream;
+    webcam.classList.remove("hidden");
     await webcam.play();
   } catch (error) {
     showCameraBlocked();
@@ -74,13 +76,13 @@ async function initCamera() {
 
 async function setTorch(track, enabled) {
   if (!track || typeof track.getCapabilities !== "function") return;
-  const capabilities = track.getCapabilities();
-  if (capabilities && capabilities.torch) {
-    try {
+  try {
+    const capabilities = track.getCapabilities();
+    if (capabilities && capabilities.torch) {
       await track.applyConstraints({ advanced: [{ torch: enabled }] });
-    } catch (error) {
-      // Torch niet ondersteund op dit apparaat
     }
+  } catch (error) {
+    // Torch niet ondersteund of geweigerd
   }
 }
 
@@ -94,7 +96,7 @@ async function waitForVideoFrame() {
       resolve();
     };
     webcam.addEventListener("loadeddata", onLoaded);
-    setTimeout(resolve, 1000);
+    setTimeout(resolve, 1200);
   });
 }
 
@@ -107,6 +109,19 @@ function freezeCameraPreview() {
   webcam.srcObject = null;
   webcam.classList.add("hidden");
   outputCanvas.classList.remove("hidden");
+}
+
+async function resetApp() {
+  resultSection.classList.add("hidden");
+  labelContainer.innerHTML = "";
+  statusMessage.classList.add("hidden");
+  outputCanvas.classList.add("hidden");
+  restartBtn.classList.add("hidden");
+
+  startBtn.disabled = false;
+  startBtn.classList.remove("taking-photo", "hidden");
+
+  await initCamera();
 }
 
 async function captureAndAnalyze() {
@@ -134,11 +149,11 @@ async function captureAndAnalyze() {
 
     await setTorch(track, false);
     freezeCameraPreview();
-
     startBtn.classList.add("hidden");
 
-    if (!modelsReady) {
-      await initModels();
+    if (!modelsReady || !kleurModel || !ijsModel) {
+      [kleurModel, ijsModel] = await initModels();
+      modelsReady = true;
     }
 
     const [kleurPreds, ijsPreds] = await Promise.all([
@@ -166,16 +181,28 @@ async function captureAndAnalyze() {
     freezeCameraPreview();
     startBtn.classList.add("hidden");
     showResultText(["Try again"]);
+  } finally {
+    restartBtn.classList.remove("hidden");
   }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   initCamera();
-  initModels().catch(() => {
-    modelsReady = false;
-  });
+  initModels()
+    .then(([k, i]) => {
+      kleurModel = k;
+      ijsModel = i;
+      modelsReady = true;
+    })
+    .catch(() => {
+      modelsReady = false;
+    });
 });
 
 startBtn.addEventListener("click", () => {
   captureAndAnalyze();
+});
+
+restartBtn.addEventListener("click", () => {
+  resetApp();
 });
