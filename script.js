@@ -5,22 +5,24 @@ const resultSection = document.getElementById("result-section");
 const statusMessage = document.getElementById("status-message");
 const webcam = document.getElementById("webcam");
 const outputCanvas = document.getElementById("output-canvas");
+const flashOverlay = document.getElementById("flash-overlay");
+const previewFrame = document.querySelector(".preview-frame");
 
 const MODEL_URL = "./model/";
 const CONFIDENCE_THRESHOLD = 0.75;
 
 const KLEUR_ADVICE = {
-  plus_30_aperol: "Add 30% more Aperol",
-  plus_10_aperol: "Add 10% more Aperol",
-  perfect: "Color is perfect",
-  plus_20_cava: "Add 20% more cava",
-  plus_40_cava: "Add 40% more cava"
+  plus_30_aperol: { icon: "+", text: "Add 30% more Aperol" },
+  plus_10_aperol: { icon: "+", text: "Add 10% more Aperol" },
+  perfect: { icon: "✓", text: "Color is perfect" },
+  plus_20_cava: { icon: "+", text: "Add 20% more cava" },
+  plus_40_cava: { icon: "+", text: "Add 40% more cava" }
 };
 
 const IJS_ADVICE = {
-  te_veel_ijs: "Too much ice",
-  perfect: "Ice is perfect",
-  te_weinig_ijs: "Add more ice"
+  te_veel_ijs: { icon: "−", text: "Too much ice" },
+  perfect: { icon: "✓", text: "Ice is perfect" },
+  te_weinig_ijs: { icon: "+", text: "Add more ice" }
 };
 
 let kleurModel = null;
@@ -28,18 +30,35 @@ let ijsModel = null;
 let activeStream = null;
 let modelsReady = false;
 
+function triggerScreenFlash() {
+  flashOverlay.classList.remove("flash-active");
+  // Force reflow so the animation replays cleanly on restart
+  void flashOverlay.offsetWidth;
+  flashOverlay.classList.add("flash-active");
+}
+
 function showCameraBlocked() {
   statusMessage.textContent = "the camera is blocked";
   statusMessage.classList.remove("hidden");
-  webcam.classList.add("hidden");
-  outputCanvas.classList.add("hidden");
+  previewFrame.classList.add("hidden");
   startBtn.classList.add("hidden");
   restartBtn.classList.add("hidden");
 }
 
-function showResultText(lines) {
-  labelContainer.innerHTML = lines.map(line => `<p>${line}</p>`).join("");
-  resultSection.classList.remove("hidden");
+function showResultItems(items, useStamp = true) {
+  labelContainer.innerHTML = items
+    .map(item =>
+      item.icon
+        ? `<p class="result-line"><span class="cue-badge" aria-hidden="true">${item.icon}</span><span>${item.text}</span></p>`
+        : `<p class="result-line"><span>${item.text}</span></p>`
+    )
+    .join("");
+
+  resultSection.classList.remove("hidden", "stamp-reveal");
+  if (useStamp) {
+    void resultSection.offsetWidth;
+    resultSection.classList.add("stamp-reveal");
+  }
 }
 
 function getBestPrediction(predictions) {
@@ -67,6 +86,7 @@ async function initCamera() {
       audio: false
     });
     webcam.srcObject = activeStream;
+    previewFrame.classList.remove("hidden");
     webcam.classList.remove("hidden");
     await webcam.play();
   } catch (error) {
@@ -82,7 +102,7 @@ async function setTorch(track, enabled) {
       await track.applyConstraints({ advanced: [{ torch: enabled }] });
     }
   } catch (error) {
-    // Torch niet ondersteund of geweigerd
+    // Torch not supported or blocked on this device/browser
   }
 }
 
@@ -112,7 +132,7 @@ function freezeCameraPreview() {
 }
 
 async function resetApp() {
-  resultSection.classList.add("hidden");
+  resultSection.classList.add("hidden", "stamp-reveal");
   labelContainer.innerHTML = "";
   statusMessage.classList.add("hidden");
   outputCanvas.classList.add("hidden");
@@ -139,6 +159,8 @@ async function captureAndAnalyze() {
     const track = activeStream.getVideoTracks()[0];
     await setTorch(track, true);
     await new Promise(resolve => setTimeout(resolve, 600));
+
+    triggerScreenFlash();
 
     const width = webcam.videoWidth || 640;
     const height = webcam.videoHeight || 480;
@@ -168,19 +190,20 @@ async function captureAndAnalyze() {
       bestKleur.probability >= CONFIDENCE_THRESHOLD &&
       bestIjs.probability >= CONFIDENCE_THRESHOLD
     ) {
-      const kleurText = KLEUR_ADVICE[bestKleur.className] || bestKleur.className;
-      const ijsText = IJS_ADVICE[bestIjs.className] || bestIjs.className;
-
       if (bestKleur.className === "perfect" && bestIjs.className === "perfect") {
-        showResultText(["Your Aperol Spritz is perfect!"]);
+        showResultItems([{ icon: "✓", text: "Your Aperol Spritz is perfect!" }], true);
       } else {
-        showResultText([kleurText, ijsText]);
+        const kleurItem = KLEUR_ADVICE[bestKleur.className] || { icon: "•", text: bestKleur.className };
+        const ijsItem = IJS_ADVICE[bestIjs.className] || { icon: "•", text: bestIjs.className };
+        showResultItems([kleurItem, ijsItem], true);
       }
+    } else {
+      showResultItems([{ icon: "", text: "Hold steady & try again" }], false);
     }
   } catch (error) {
     freezeCameraPreview();
     startBtn.classList.add("hidden");
-    showResultText(["Try again"]);
+    showResultItems([{ icon: "", text: "Try again" }], false);
   } finally {
     restartBtn.classList.remove("hidden");
   }
