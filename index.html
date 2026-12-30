@@ -3,35 +3,122 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aperol Check — How good is your Aperol build?</title>
+  <title>SPRITZ STUDIO — The tool to help you mix your drink</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FE8D01'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23FFFDEA'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23FFAC63'/%3E%3Cg stroke='%23FFFDEA' stroke-width='3'%3E%3Cline x1='32' y1='12' x2='32' y2='52'/%3E%3Cline x1='12' y1='32' x2='52' y2='32'/%3E%3Cline x1='18' y1='18' x2='46' y2='46'/%3E%3Cline x1='46' y1='18' x2='18' y2='46'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4' fill='%23FFFDEA'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;900&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="flash-overlay" aria-hidden="true"></div>
 
-  <div class="page-shell">
-    <header class="topbar">
+  <div class="site-wrapper">
+    <!-- Top announcement bar -->
+    <div class="announcement-bar">
+      THE TOOL TO HELP YOU MIX YOUR DRINK
+    </div>
+
+    <!-- Header navigation -->
+    <header class="site-header">
       <div class="brand-mark">
         <span class="brand-word">SPRITZ</span>
-        <span class="brand-pill">STUDIO</span>
+        <span class="brand-pill">studio</span>
       </div>
-      <p class="tagline">The tool to help you mix your drink</p>
+      <a href="#scanner-section" class="nav-cta">check my glass</a>
     </header>
 
-    <main>
-      <h1 class="app-title">How good is your Aperol build?</h1>
+    <!-- Hero section -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">ZERO MEASURING. PURE VIBES.</p>
+        <h1 class="hero-title">How good is your Aperol build?</h1>
+        <p class="hero-sub">
+          Aperol, cava, ice — and zero guesswork. Drop your glass in the box, snap a quick flash photo, and let the tool tell you what your drink needs.
+        </p>
+        <a href="#scanner-section" class="pill-btn pill-dark">scroll to scanner ↓</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="glass-badge">
+          <div class="orange-wheel"></div>
+          <div class="badge-text">3 · 2 · 1<br />spritz</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-bleed color-block manifesto -->
+    <section class="manifesto-split">
+      <div class="manifesto-left">
+        <p class="eyebrow-light">OUR PHILOSOPHY</p>
+        <h2>Nothing should keep a drunk person from making an aperol.</h2>
+        <p>
+          Measuring jiggers are tiny. Ice cubes are slippery. Your phone camera is right there. Just aim, tap <strong>ready</strong>, and pour with confidence.
+        </p>
+      </div>
+      <div class="manifesto-right">
+        <div class="ratio-card">
+          <span class="ratio-tag">THE CHECKLIST</span>
+          <ul class="ratio-list">
+            <li><strong>Color balance</strong><span>Aperol vs. cava</span></li>
+            <li><strong>Ice level</strong><span>Chilled, not watered</span></li>
+            <li><strong>Sound</strong><span>None. Just pour.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scrolling marquee ribbon -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <span>NO JIGGER NEEDED • </span>
+        <span>JUST PUT IT IN THE BOX • </span>
+        <span>SPRITZ STUDIO • </span>
+        <span>ICE, CAVA, APEROL • </span>
+        <span>NO JIGGER NEEDED • </span>
+        <span>JUST PUT IT IN THE BOX • </span>
+        <span>SPRITZ STUDIO • </span>
+        <span>ICE, CAVA, APEROL • </span>
+      </div>
+    </div>
+
+    <!-- 2x2 editorial feature grid -->
+    <section class="steps-grid">
+      <div class="grid-cell cell-orange">
+        <div class="big-step-num">01</div>
+      </div>
+      <div class="grid-cell cell-cream">
+        <p class="eyebrow">STEP ONE</p>
+        <h3>Place your glass inside the box</h3>
+        <p>Set your Aperol Spritz right in the frame so the camera gets a clear look at the color and ice.</p>
+      </div>
+      <div class="grid-cell cell-peach">
+        <p class="eyebrow">STEP TWO</p>
+        <h3>Tap ready &amp; get instant advice</h3>
+        <p>One flash photo tells you whether to add more Aperol, more cava, more ice — or cheers right away.</p>
+      </div>
+      <div class="grid-cell cell-lemon">
+        <div class="big-step-num">02</div>
+      </div>
+    </section>
+
+    <!-- Camera & Ready Button Section -->
+    <section id="scanner-section" class="scanner-section">
+      <div class="scanner-header">
+        <p class="eyebrow">LIVE CHECK</p>
+        <h2 class="scanner-title">Ready to pour?</h2>
+        <p class="scanner-sub">Aim your glass in the frame below and press <strong>ready</strong>.</p>
+      </div>
 
       <p id="status-message" class="hidden" aria-live="polite"></p>
 
-      <section id="input-section">
+      <div id="input-section">
         <div class="preview-frame">
           <span class="citrus-corner citrus-tl" aria-hidden="true"></span>
           <span class="citrus-corner citrus-br" aria-hidden="true"></span>
           <video id="webcam" autoplay playsinline muted></video>
           <canvas id="output-canvas" class="hidden"></canvas>
         </div>
-      </section>
+      </div>
 
       <section id="result-section" class="hidden" aria-live="polite">
         <div id="label-container"></div>
@@ -41,10 +128,12 @@
         <button id="start-btn" type="button">ready</button>
         <button id="restart-btn" type="button" class="hidden">restart</button>
       </div>
-    </main>
+    </section>
 
-    <footer class="editorial-note">
-      <p>Nothing should keep a drunk person from making an aperol</p>
+    <!-- Footer -->
+    <footer class="site-footer">
+      <p class="footer-brand">SPRITZ STUDIO</p>
+      <p class="footer-note">Nothing should keep a drunk person from making an aperol.</p>
     </footer>
   </div>
 
