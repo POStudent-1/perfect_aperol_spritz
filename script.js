@@ -32,7 +32,6 @@ let modelsReady = false;
 
 function triggerScreenFlash() {
   flashOverlay.classList.remove("flash-active");
-  // Force reflow so the animation replays cleanly on restart
   void flashOverlay.offsetWidth;
   flashOverlay.classList.add("flash-active");
 }
