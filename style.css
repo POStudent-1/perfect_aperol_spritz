@@ -1,3 +1,12 @@
+:root {
+  --aperol-orange: #FE8D01;
+  --citrus-mid: #FFAC63;
+  --peach-soft: #FFD8B2;
+  --cream-bg: #FFFDEA;
+  --lemon-highlight: #FFFC99;
+  --ink-dark: #2B1A06;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -6,13 +15,13 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: #ffd8b2;
-  color: #222222;
+  background-color: var(--cream-bg);
+  color: var(--ink-dark);
   min-height: 100svh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 24px;
+  padding: 20px;
   overflow-x: hidden;
 }
 
@@ -35,22 +44,66 @@ body {
   100% { opacity: 0; }
 }
 
-main {
+.page-shell {
   width: 100%;
-  max-width: 420px;
+  max-width: 460px;
+  background-color: #ffffff;
+  border: 3px solid var(--aperol-orange);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(254, 141, 1, 0.16);
+}
+
+.topbar {
+  background-color: var(--peach-soft);
+  padding: 14px 20px;
+  border-bottom: 2px solid var(--aperol-orange);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 4px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+}
+
+.brand-pill {
+  background-color: var(--FFFC99, var(--lemon-highlight));
+  color: var(--ink-dark);
+  border: 2px solid var(--aperol-orange);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+}
+
+.tagline {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  text-align: center;
+}
+
+main {
+  padding: 26px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
 }
 
 .app-title {
-  color: #ff5500;
-  font-size: 2.1rem;
+  color: var(--aperol-orange);
+  font-size: 2.05rem;
   font-weight: 900;
-  line-height: 1.15;
+  line-height: 1.1;
   text-align: center;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 #input-section {
@@ -59,7 +112,6 @@ main {
   justify-content: center;
 }
 
-/* Preview wrapper with subtle CSS-only citrus slice corner accents */
 .preview-frame {
   position: relative;
   display: inline-flex;
@@ -69,34 +121,49 @@ main {
 
 .citrus-corner {
   position: absolute;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff3e6 0 18%, #ff8a2b 19% 68%, #fff3e6 69% 78%, #ff5500 79% 100%);
-  box-shadow: 0 3px 8px rgba(255, 106, 0, 0.25);
+  background: radial-gradient(
+    circle,
+    var(--cream-bg) 0 18%,
+    var(--citrus-mid) 19% 68%,
+    var(--cream-bg) 69% 78%,
+    var(--aperol-orange) 79% 100%
+  );
+  border: 2px solid var(--aperol-orange);
+  box-shadow: 0 4px 10px rgba(254, 141, 1, 0.22);
   z-index: 2;
   pointer-events: none;
 }
 
 .citrus-tl {
-  top: -10px;
-  left: -10px;
+  top: -11px;
+  left: -11px;
 }
 
 .citrus-br {
-  bottom: -10px;
-  right: -10px;
+  bottom: -11px;
+  right: -11px;
 }
 
 #webcam,
 #output-canvas {
-  width: 260px;
-  height: 260px;
+  width: 256px;
+  height: 256px;
   object-fit: cover;
-  border-radius: 24px;
-  border: 4px solid #ff6a00;
-  background-color: #f4f4f4;
-  box-shadow: 0 12px 28px rgba(255, 106, 0, 0.16);
+  border-radius: 22px;
+  border: 4px solid var(--aperol-orange);
+  background-color: var(--cream-bg);
+  box-shadow: 0 12px 24px rgba(254, 141, 1, 0.16);
+}
+
+.actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
 }
 
 #start-btn,
@@ -105,7 +172,7 @@ main {
   max-width: 280px;
   padding: 20px 32px;
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.02em;
   text-transform: lowercase;
   border-radius: 999px;
@@ -121,19 +188,20 @@ main {
 /* Squishy "pour" feedback on ready */
 #start-btn {
   color: #ffffff;
-  background-color: #ff6a00;
-  border: none;
-  box-shadow: 0 8px 20px rgba(255, 106, 0, 0.28);
+  background-color: var(--aperol-orange);
+  border: 3px solid var(--ink-dark);
+  box-shadow: 0 7px 0 var(--citrus-mid);
 }
 
 #start-btn:active {
-  transform: scale(0.92, 0.88);
-  box-shadow: 0 4px 10px rgba(255, 106, 0, 0.2);
+  transform: translateY(3px) scale(0.95, 0.91);
+  box-shadow: 0 3px 0 var(--citrus-mid);
 }
 
 #start-btn.taking-photo,
 #start-btn:disabled {
   background-color: #9e9e9e;
+  border-color: #777777;
   box-shadow: none;
   cursor: not-allowed;
   transform: scale(0.97);
@@ -146,7 +214,7 @@ main {
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0.45) 50%,
     transparent 80%
   );
   transform: translateX(-100%);
@@ -159,9 +227,9 @@ main {
 }
 
 #restart-btn {
-  color: #ff5500;
-  background-color: #ffffff;
-  border: 3px solid #ff6a00;
+  color: var(--aperol-orange);
+  background-color: var(--lemon-highlight);
+  border: 3px solid var(--aperol-orange);
   padding: 14px 28px;
   font-size: 1.25rem;
 }
@@ -175,9 +243,9 @@ main {
   width: 100%;
   text-align: center;
   padding: 20px 18px;
-  background-color: #fff6f0;
+  background-color: var(--lemon-highlight);
   border-radius: 20px;
-  border: 2px solid #ffd5bd;
+  border: 3px solid var(--aperol-orange);
 }
 
 #result-section.stamp-reveal {
@@ -200,9 +268,9 @@ main {
 }
 
 #label-container {
-  color: #ff5500;
+  color: var(--aperol-orange);
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1.35;
   display: flex;
   flex-direction: column;
@@ -224,7 +292,7 @@ main {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background-color: #ff5500;
+  background-color: var(--aperol-orange);
   color: #ffffff;
   font-size: 1rem;
   font-weight: 900;
@@ -233,10 +301,20 @@ main {
 }
 
 #status-message {
-  color: #ff5500;
+  color: var(--aperol-orange);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
+}
+
+.editorial-note {
+  background-color: var(--aperol-orange);
+  color: #ffffff;
+  padding: 13px 18px;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
 .hidden {
