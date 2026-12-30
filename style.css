@@ -13,6 +13,26 @@ body {
   justify-content: center;
   align-items: center;
   padding: 24px;
+  overflow-x: hidden;
+}
+
+/* 150ms white camera flash burst overlay */
+#flash-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+#flash-overlay.flash-active {
+  animation: camera-flash 150ms ease-out forwards;
+}
+
+@keyframes camera-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
 }
 
 main {
@@ -39,6 +59,35 @@ main {
   justify-content: center;
 }
 
+/* Preview wrapper with subtle CSS-only citrus slice corner accents */
+.preview-frame {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.citrus-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3e6 0 18%, #ff8a2b 19% 68%, #fff3e6 69% 78%, #ff5500 79% 100%);
+  box-shadow: 0 3px 8px rgba(255, 106, 0, 0.25);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.citrus-tl {
+  top: -10px;
+  left: -10px;
+}
+
+.citrus-br {
+  bottom: -10px;
+  right: -10px;
+}
+
 #webcam,
 #output-canvas {
   width: 260px;
@@ -61,9 +110,15 @@ main {
   text-transform: lowercase;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 0.2s ease,
+    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease;
 }
 
+/* Squishy "pour" feedback on ready */
 #start-btn {
   color: #ffffff;
   background-color: #ff6a00;
@@ -71,9 +126,9 @@ main {
   box-shadow: 0 8px 20px rgba(255, 106, 0, 0.28);
 }
 
-#start-btn:active,
-#restart-btn:active {
-  transform: scale(0.97);
+#start-btn:active {
+  transform: scale(0.92, 0.88);
+  box-shadow: 0 4px 10px rgba(255, 106, 0, 0.2);
 }
 
 #start-btn.taking-photo,
@@ -81,6 +136,26 @@ main {
   background-color: #9e9e9e;
   box-shadow: none;
   cursor: not-allowed;
+  transform: scale(0.97);
+}
+
+#start-btn.taking-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: pour-shimmer 0.85s ease-in-out infinite;
+}
+
+@keyframes pour-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 #restart-btn {
@@ -91,6 +166,11 @@ main {
   font-size: 1.25rem;
 }
 
+#restart-btn:active {
+  transform: scale(0.95);
+}
+
+/* Result "stamp" reveal */
 #result-section {
   width: 100%;
   text-align: center;
@@ -100,15 +180,56 @@ main {
   border: 2px solid #ffd5bd;
 }
 
-#label-container {
-  color: #ff5500;
-  font-size: 1.65rem;
-  font-weight: 800;
-  line-height: 1.35;
+#result-section.stamp-reveal {
+  animation: stamp-pop 0.34s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
 }
 
-#label-container p + p {
-  margin-top: 12px;
+@keyframes stamp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+#label-container {
+  color: #ff5500;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.result-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cue-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ff5500;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 #status-message {
